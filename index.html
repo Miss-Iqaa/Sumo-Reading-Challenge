@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sumo Wrestlers Reading Challenge - Fullscreen Edition</title>
+    <style>
+        /* ==========================================
+           COLOR PALETTE & VIEWPORT STABILIZATION
+           ========================================== */
+        :root {
+            --bg-color: #f7f1e3;
+            --primary: #d63031;
+            --primary-hover: #b32626;
+            --secondary: #e1b12c;
+            --accent: #4cd137;
+            --dark: #2f3640;
+            --light: #ffffff;
+            --wrong: #e84118;
+            --card-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+            --font-main: 'Comic Sans MS', 'Open Sans', 'Segoe UI', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        /* Enforce absolute structural limits to eliminate vertical scrolling */
+        html, body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--dark);
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background-image: radial-gradient(var(--secondary) 1px, transparent 0),
+                              radial-gradient(var(--primary) 1px, transparent 0);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        /* ==========================================
+           FULL SCREEN RIGID APPARATUS
+           ========================================== */
+        #game-container {
+            width: 100%;
+            height: 100%;
+            max-width: 1400px;
+            max-height: 900px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            border: 6px solid var(--dark);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            perspective: 1200px;
+        }
+
+        /* Fixed Top Navigation Bar */
+        .top-navbar {
+            height: 65px;
+            background: var(--dark);
+            color: var(--light);
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 5px solid var(--primary);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .game-title-nav {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--secondary);
+            letter-spacing: 1px;
+        }
+
+        .nav-controls button {
+            background: transparent;
+            border: none;
+            color: var(--light);
+            font-size: 1.8rem;
+            cursor: pointer;
+            margin-left: 20px;
+            transition: transform 0.2s;
+        }
+
+        .nav-controls button:hover {
+            transform: scale(1.15);
+        }
+
+        /* Screen Wrapper Base System */
+        .game-screen {
+            display: none;
+            flex: 1;
+            padding: 30px;
+            overflow: hidden;
+            flex-direction: column;
+            animation: pageTurn 0.4s ease-out forwards;
+        }
+
+        .game-screen.active {
+            display: flex;
+        }
+
+        /* ==========================================
+           DYNAMIC SPLIT VIEW LAYOUT ENGINE
+           ========================================== */
+        .split-layout {
+            display: flex;
+            width: 100%;
+            flex: 1;
+            gap: 25px;
+            overflow: hidden; /* Prevent internal components from popping parents */
+            margin-top: 15px;
+        }
+
+        /* Left Side: Story Window */
+        .passage-panel {
+            flex: 1.1;
+            background: #fffdf7;
+            border: 5px solid var(--dark);
+            border-radius: 20px;
+            padding: 30px;
+            overflow-y: auto;
+            font-size: 1.45rem; /* Large text scale for readability */
+            line-height: 1.65;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.04);
+        }
+
+        .passage-panel::-webkit-scrollbar {
+            width: 10px;
+        }
+        .passage-panel::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 10px;
+            border: 2px solid var(--dark);
+        }
+
+        .passage-panel h3 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            border-bottom: 3px dashed var(--secondary);
+            padding-bottom: 8px;
+        }
+
+        /* Right Side: Interactive Panel Window */
+        .interaction-panel {
+            flex: 0.9;
+            background: var(--light);
+            border: 5px solid var(--dark);
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ==========================================
+           ANIMATIONS & INTERACTION REINFORCEMENTS
+           ========================================== */
+        @keyframes pageTurn {
+            0% { opacity: 0; transform: scale(0.98) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: var(--light);
+            border: 4px solid var(--dark);
+            padding: 16px 36px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 7px 0 var(--dark);
+            transition: all 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: var(--font-main);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(2px);
+            box-shadow: 0 5px 0 var(--dark);
+        }
+
+        .btn:active {
+            transform: translateY(7px);
+            box-shadow: 0 0 0 var(--dark);
+        }
+
+        .btn-secondary { background-color: var(--secondary); color: var(--dark); }
+        .btn-secondary:hover { background-color: #d1a220; }
+        .btn-accent { background-color: var(--accent); color: var(--light); }
+        .btn-accent:hover { background-color: #3eb22b; }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 20px;
+            margin: 10px 0;
+            border: 3px solid var(--dark);
+            height: 26px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* ==========================================
+           SCREENS SPECIFICS (FIT COMPACT)
+           ========================================== */
+        .center-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .big-sumo-logo {
+            font-size: 6rem;
+            text-shadow: 5px 5px 0 var(--secondary), 9px 9px 0 var(--dark);
+            color: var(--primary);
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .sub-logo {
+            font-size: 2.2rem;
+            margin: 20px 0 40px 0;
+            background: var(--dark);
+            color: var(--light);
+            padding: 8px 30px;
+            border-radius: 14px;
+            transform: rotate(-1deg);
+        }
+
+        .instruction-card {
+            background: white;
+            border: 4px solid var(--dark);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 750px;
+            text-align: left;
+            box-shadow: var(--card-shadow);
+        }
+
+        .instruction-card ol {
+            padding-left: 30px;
+            font-size: 1.6rem;
+            line-height: 1.9;
+        }
+
+        .question-box {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--dark);
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .option-card {
+            background: #f1f2f6;
+            border: 3px solid var(--dark);
+            border-radius: 16px;
+            padding: 18px 24px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .option-card:hover {
+            background: var(--secondary);
+            transform: translateX(8px);
+        }
+
+        .option-badge {
+            background: var(--dark);
+            color: var(--light);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* Feedback Notifications overlay */
+        .feedback-toast {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            padding: 25px 50px;
+            border-radius: 20px;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            z-index: 20;
+            border: 5px solid var(--dark);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            width: 80%;
+            pointer-events: none;
+        }
+
+        .feedback-toast.show { transform: translate(-50%, -50%) scale(1); }
+        .toast-correct { background-color: var(--accent); }
+        .toast-incorrect { background-color: var(--wrong); }
+
+        .correct-flash { background-color: rgba(76, 209, 55, 0.25) !important; border-color: var(--accent) !important; }
+        .wrong-flash { background-color: rgba(232, 65, 24, 0.25) !important; border-color: var(--wrong) !important; }
+
+        /* True/False Container Split adjustments */
+        .tf-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            justify-content: center;
+            flex: 1;
+            margin-top: 20px;
+        }
+
+        .btn-tf {
+            width: 100%;
+            height: 90px;
+            font-size: 2.2rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .star-rating {
+            font-size: 4.5rem;
+            color: #f1c40f;
+            margin: 20px 0;
+            text-shadow: 3px 3px 0 var(--dark);
+        }
+
+        .score-pill {
+            background: #f1f2f6;
+            border: 3px solid var(--dark);
+            padding: 15px 30px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 10px;
+            display: inline-block;
+        }
+
+        /* ==========================================
+           TEACHER COMPREHENSIVE OVERLAY
+           ========================================== */
+        #settings-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(47, 54, 64, 0.98);
+            z-index: 100;
+            color: white;
+            padding: 40px;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        #settings-overlay.active { display: flex; }
+        
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .settings-group {
+            background: rgba(255,255,255,0.08);
+            padding: 20px;
+            border-radius: 16px;
+            border: 2px solid rgba(255,255,255,0.15);
+        }
+
+        textarea, input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 1rem;
+            border: 2px solid var(--dark);
+            margin-top: 5px;
+        }
+        textarea { height: 180px; }
+
+        #particle-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Responsive Breakdowns for Medium Display Scale heights */
+        @media (max-width: 900px) or (max-height: 700px) {
+            .passage-panel { font-size: 1.15rem; padding: 15px; }
+            .option-card { font-size: 1.1rem; padding: 10px 15px; }
+            .question-box { font-size: 1.2rem; }
+            .big-sumo-logo { font-size: 3.5rem; }
+            .btn-tf { height: 65px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <canvas id="particle-canvas"></canvas>
+
+        <!-- Top Header Navigation -->
+        <div class="top-navbar">
+            <div class="game-title-nav">🥋 SUMO WRESTLERS READING CHALLENGE</div>
+            <div id="runtime-score-display" style="font-weight: bold; font-size: 1.4rem; color: var(--accent); display:none;">Score: 0</div>
+            <div class="nav-controls">
+                <button id="mute-btn" onclick="toggleMute()">🔊</button>
+                <button onclick="openSettings()">⚙️</button>
+            </div>
+        </div>
+
+        <!-- VIEW 1: HOME SCREEN -->
+        <div id="screen-home" class="game-screen active">
+            <div class="center-content">
+                <div class="big-sumo-logo">相撲</div>
+                <div class="big-sumo-logo" style="font-size: 3.8rem; margin-top: -10px;">READING CHALLENGE</div>
+                <div class="sub-logo">Year 5–6 Arena</div>
+                <div>
+                    <button class="btn btn-accent" onclick="switchScreen('screen-reading')">📖 Start Reading</button>
+                    <button class="btn btn-secondary" onclick="switchScreen('screen-instructions')">📘 Instructions</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: INSTRUCTIONS SCREEN -->
+        <div id="screen-instructions" class="game-screen">
+            <div class="center-content">
+                <h2 style="color:var(--primary); font-size: 2.5rem; margin-bottom:20px;">Rules of the Ring 📑</h2>
+                <div class="instruction-card">
+                    <ol>
+                        <li>Read the passage text carefully on the left side panel.</li>
+                        <li>Complete <b>Activity 1</b> by choosing accurate vocabulary items.</li>
+                        <li>Answer <b>Activity 2</b> statements using True or False markers.</li>
+                        <li>Aim for a perfect 100% score to earn 5 Golden Stars! 🌟</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="switchScreen('screen-home')" style="margin-top:30px;">🏠 Back to Main Arena</button>
+            </div>
+        </div>
+
+        <!-- VIEW 3: FULL DISPLAY STORY PASSAGE PANEL -->
+        <div id="screen-reading" class="game-screen">
+            <h2 style="color:var(--dark); font-size: 2rem; text-align: center;">Read the Story 📜</h2>
+            <div class="passage-panel" id="primary-reading-box" style="margin: 20px auto; width: 100%; max-width: 1000px;">
+                <!-- Auto Loaded via Controller JS -->
+            </div>
+            <div style="text-align: center; margin-bottom: 10px;">
+                <button class="btn btn-accent" onclick="startActivity1()">Continue to Activity 1 ➔</button>
+            </div>
+        </div>
+
+        <!-- VIEW 4: ACTIVITY 1 VIEWPORT AREA (SPLIT-WINDOW CLOZE) -->
+        <div id="screen-act1" class="game-screen">
+            <div style="width:100%; display: flex; justify-content: space-between; align-items: center;">
+                <span id="act1-meta" style="font-weight:bold; font-size: 1.3rem;">Activity 1: Question 1/10</span>
+                <div class="progress-container" style="width: 70%; margin: 0;"><div id="act1-progress" class="progress-bar"></div></div>
+            </div>
+            
+            <div class="split-layout">
+                <!-- Left Story Panel Pin -->
+                <div class="passage-panel" id="act1-passage-view"></div>
+                
+                <!-- Right Choice Interactive Area Panel -->
+                <div class="interaction-panel">
+                    <div id="act1-feedback" class="feedback-toast"></div>
+                    <div>
+                        <div class="question-box" id="act1-question-text">Loading question text context...</div>
+                        <div class="options-list" id="act1-options-container">
+                            <!-- Options mapped dynamically via runtime arrays -->
+                        </div>
+                    </div>
+                    <div style="font-size:0.95rem; color:#7f8c8d; text-align:center; font-weight: bold;">Keyboard Shortcuts: Press <b>A</b>, <b>B</b>, or <b>C</b></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 5: ACTIVITY 1 INTERMISSION BREAKPOINT -->
+        <div id="screen-act1-end" class="game-screen">
+            <div class="center-content">
+                <h2 style="color:var(--accent); font-size: 3rem;">Activity 1 Complete! 🎉</h2>
+                <p style="font-size: 2rem; margin: 20px 0;">Your Ring Score:</p>
+                <div id="act1-final-score-badge" class="big-sumo-logo" style="font-size: 6rem; margin-bottom: 30px;">0/10</div>
+                <button class="btn btn-accent" onclick="startActivity2()">Continue to Activity 2 ➔</button>
+            </div>
+        </div>
+
+        <!-- VIEW 6: ACTIVITY 2 VIEWPORT AREA (SPLIT-WINDOW TRUE/FALSE) -->
+        <div id="screen-act2" class="game-screen">
+            <div style="width:100%; display: flex; justify-content: space-between; align-items: center;">
+                <span id="act2-meta" style="font-weight:bold; font-size: 1.3rem;">Activity 2: Question 1/6</span>
+                <div class="progress-container" style="width: 70%; margin: 0;"><div id="act2-progress" class="progress-bar"></div></div>
+            </div>
+            
+            <div class="split-layout">
+                <!-- Left Story Panel Pin -->
+                <div class="passage-panel" id="act2-passage-view"></div>
+                
+                <!-- Right T/F Buttons Stack -->
+                <div class="interaction-panel">
+                    <div id="act2-feedback" class="feedback-toast"></div>
+                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div class="question-box" id="act2-question-text" style="text-align: center; margin-top: 20px;">Loading True/False Statement...</div>
+                        
+                        <div class="tf-container">
+                            <button class="btn btn-accent btn-tf" onclick="submitAct2Answer(true)">✅ TRUE (T)</button>
+                            <button class="btn btn-tf" style="background-color:var(--wrong);" onclick="submitAct2Answer(false)">❌ FALSE (F)</button>
+                        </div>
+                    </div>
+                    <div style="font-size:0.95rem; color:#7f8c8d; text-align:center; font-weight: bold; margin-top: 15px;">Keyboard Shortcuts: Press <b>T</b> or <b>F</b></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 7: SCOREBOARDS WRAPPER SCREEN -->
+        <div id="screen-results" class="game-screen">
+            <div class="center-content">
+                <div class="big-sumo-logo" style="font-size: 4rem;">CHALLENGE COMPLETE!</div>
+                <div id="final-stars" class="star-rating">★★★★★</div>
+                <h2 id="final-headline" style="font-size: 2.2rem; margin-bottom: 20px;">Amazing Job!</h2>
+                
+                <div>
+                    <div class="score-pill">Activity 1 Cloze: <span id="res-a1">0/10</span></div>
+                    <div class="score-pill">Activity 2 T/F: <span id="res-a2">0/6</span></div>
+                    <div class="score-pill" style="background:var(--secondary); color: var(--dark)">Grand Match Total: <span id="res-total">0/16</span> (<span id="res-pct">0</span>%)</div>
+                </div>
+
+                <div style="margin-top:40px;">
+                    <button class="btn" onclick="switchScreen('screen-home')">🏠 Home Arena</button>
+                    <button class="btn btn-secondary" onclick="switchScreen('screen-reading')">📖 Read Story Again</button>
+                    <button class="btn btn-accent" onclick="restartGame()">🔄 Rematch Challenge</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TEACHER PRESETS INPUT PANEL CONFIGURATION LAYER -->
+        <div id="settings-overlay">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px dashed var(--secondary); padding-bottom:15px;">
+                <h2>⚙️ Teacher Control Engine Dashboard</h2>
+                <button class="btn btn-secondary" onclick="closeSettings()" style="margin:0; padding:8px 20px;">Save Changes & Exit</button>
+            </div>
+            
+            <div class="settings-group" style="margin-top: 20px;">
+                <h4>Audio & Global Randomization Switches</h4>
+                <div style="display:flex; flex-wrap:wrap; gap:30px; margin-top:10px;">
+                    <label><input type="checkbox" id="cfg-shuffle" checked> Auto-Shuffle Multi-Choice Options</label>
+                    <label><input type="checkbox" id="cfg-sfx" checked> Enable Audio Sound Effects</label>
+                    <label><input type="checkbox" id="cfg-bgm" checked> Live Generated Background Ambient Chords</label>
+                    <label>Volume: <input type="range" id="cfg-volume" min="0" max="1" step="0.1" value="0.3"></label>
+                </div>
+            </div>
+
+            <div class="settings-grid">
+                <div class="settings-group">
+                    <h4>Reading Passage Core String Text</h4>
+                    <textarea id="cfg-passage-text"></textarea>
+                </div>
+                <div class="settings-group">
+                    <h4>Activity 1 - Cloze Questions Array Editor</h4>
+                    <div id="cfg-act1-questions-container" style="max-height:220px; overflow-y:auto; padding-right:10px;"></div>
+                </div>
+                <div class="settings-group" style="grid-column: span 2;">
+                    <h4>Activity 2 - True/False Statements Array Editor</h4>
+                    <div id="cfg-act2-questions-container" style="display:grid; grid-template-columns:1fr 1fr; gap:15px; max-height:180px; overflow-y:auto;"></div>
+                </div>
+            </div>
+            <div style="margin-top:20px; text-align:left;">
+                <button class="btn" style="background:#7f8c8d; padding: 10px 20px; font-size:1rem;" onclick="resetConfigurationToDefault()">Restore Factory Presets</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+       JAVASCRIPT DYNAMIC MOTOR CONTROL CORE
+       ========================================== -->
+    <script>
+        const DEFAULT_PASSAGE = `Those sumo wrestlers are big! How much do they weigh?
+Most top wrestlers weigh more than 140 kilos. The heaviest are around 190 kilos.
+
+Is it a popular sport?
+Well, there aren't many sumo wrestlers these days. It isn't a healthy lifestyle.
+(1) __________
+They get up early and train from 5 a.m. until about 1 p.m.
+
+What do they have for breakfast?
+They don't have breakfast – so they're very hungry at lunchtime and they eat a lot!
+(2) __________
+They have a special dish called chankonabe. There's a lot of meat or fish in chankonabe and there are also a lot of vegetables.
+(3) __________
+Well, it's full of vitamins and there isn't much fat in it, but they eat enormous quantities—sometimes six or seven bowls—and then maybe five bowls of rice.
+
+But they exercise a lot.
+Yes, but not after meals. After lunch they sleep, then they get up and eat more chankonabe.
+(4) __________
+Yes, some eggs, salads, some desserts maybe; but always chankonabe. So, if you want to be sumo size, eat and sleep a lot. If not, maybe do sports which are healthier!`;
+
+        const DEFAULT_ACT1 = [
+            { q: "Most top wrestlers weigh more than _____ kilos.", a: "140", b: "40", c: "104", ans: "A" },
+            { q: "There aren't many sumo wrestlers these _____.", a: "years", b: "days", c: "months", ans: "B" },
+            { q: "They get up early and _____ from 5 a.m. until about 1 p.m.", a: "train", b: "sleep", c: "eat", ans: "A" },
+            { q: "They don't have _____, so they're very hungry at lunchtime.", a: "dinner", b: "breakfast", c: "dessert", ans: "B" },
+            { q: "They have a special _____ called chankonabe.", a: "soup", b: "dish", c: "drink", ans: "B" },
+            { q: "There are a lot of _____ in chankonabe.", a: "vegetables", b: "noodles", c: "fruits", ans: "A" },
+            { q: "It is full of _____.", a: "vitamins", b: "sugar", c: "salt", ans: "A" },
+            { q: "Sometimes they eat six or seven _____.", a: "plates", b: "bowls", c: "cups", ans: "B" },
+            { q: "After lunch they _____, then they get up and eat more chankonabe.", a: "sleep", b: "run", c: "swim", ans: "A" },
+            { q: "If you want to be sumo size, eat and _____ a lot.", a: "exercise", b: "sleep", c: "study", ans: "B" }
+        ];
+
+        const DEFAULT_ACT2 = [
+            { q: "Most sumo wrestlers weigh more than 140 kilos.", ans: true },
+            { q: "Sumo wrestlers eat breakfast every morning.", ans: false },
+            { q: "They train from 5 a.m. until about 1 p.m.", ans: true },
+            { q: "Chankonabe contains meat or fish and vegetables.", ans: true },
+            { q: "After lunch they usually go swimming.", ans: false },
+            { q: "They sometimes eat eggs, salads and desserts.", ans: true }
+        ];
+
+        let appConfig = {};
+        let gameState = {
+            currentScreen: 'screen-home',
+            scoreAct1: 0,
+            scoreAct2: 0,
+            activeQuestionIdx: 0,
+            act1ShuffledOptions: [],
+            isAcceptingInput: true
+        };
+
+        let audioCtx = null;
+        let bgmInterval = null;
+        let currentBgmStep = 0;
+        const pentatonicScale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                startBgmEngine();
+            }
+        }
+
+        function playTone(freq, type, duration, volStart) {
+            if (!appConfig.enableSfx || !audioCtx) return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(volStart * appConfig.volume, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) { console.log(e); }
+        }
+
+        function playSound(type) {
+            initAudio();
+            if(type === 'correct') {
+                playTone(523.25, 'triangle', 0.15, 0.4);
+                setTimeout(() => playTone(659.25, 'triangle', 0.3, 0.4), 100);
+            } else if(type === 'wrong') {
+                playTone(293.66, 'sawtooth', 0.2, 0.3);
+                setTimeout(() => playTone(220.00, 'sawtooth', 0.4, 0.3), 150);
+            } else if(type === 'click') {
+                playTone(440.00, 'sine', 0.05, 0.2);
+            } else if(type === 'win') {
+                const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+                notes.forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.4, 0.3), i * 80));
+            }
+        }
+
+        function startBgmEngine() {
+            if (bgmInterval) clearInterval(bgmInterval);
+            bgmInterval = setInterval(() => {
+                if (!appConfig.enableBgm || !audioCtx || audioCtx.state === 'suspended') return;
+                if (currentBgmStep % 4 === 0 || currentBgmStep % 7 === 0) {
+                    let noteIndex = Math.floor(Math.sin(currentBgmStep) * 3) + 2;
+                    let freq = pentatonicScale[noteIndex % pentatonicScale.length];
+                    playTone(freq, 'sine', 0.6, 0.06);
+                }
+                currentBgmStep++;
+            }, 250);
+        }
+
+        function toggleMute() {
+            initAudio();
+            const muteBtn = document.getElementById('mute-btn');
+            if(audioCtx.state === 'running') {
+                audioCtx.suspend();
+                muteBtn.innerText = '🔇';
+            } else {
+                audioCtx.resume();
+                muteBtn.innerText = '🔊';
+            }
+        }
+
+        function loadSystemConfig() {
+            let saved = localStorage.getItem('sumo_challenge_config_fs');
+            if (saved) {
+                try { appConfig = JSON.parse(saved); } catch(e) { resetConfigurationToDefault(); }
+            } else {
+                resetConfigurationToDefault();
+            }
+            populateSettingsUI();
+            applyConfigurationToView();
+        }
+
+        function saveSystemConfigFromUI() {
+            appConfig.passageText = document.getElementById('cfg-passage-text').value;
+            appConfig.shuffleOptions = document.getElementById('cfg-shuffle').checked;
+            appConfig.enableSfx = document.getElementById('cfg-sfx').checked;
+            appConfig.enableBgm = document.getElementById('cfg-bgm').checked;
+            appConfig.volume = parseFloat(document.getElementById('cfg-volume').value);
+
+            for(let i=0; i<10; i++) {
+                appConfig.act1[i].q = document.getElementById(`cfg-a1-q-${i}`).value;
+                appConfig.act1[i].a = document.getElementById(`cfg-a1-a-${i}`).value;
+                appConfig.act1[i].b = document.getElementById(`cfg-a1-b-${i}`).value;
+                appConfig.act1[i].c = document.getElementById(`cfg-a1-c-${i}`).value;
+                appConfig.act1[i].ans = document.getElementById(`cfg-a1-ans-${i}`).value;
+            }
+            for(let i=0; i<6; i++) {
+                appConfig.act2[i].q = document.getElementById(`cfg-a2-q-${i}`).value;
+                appConfig.act2[i].ans = document.getElementById(`cfg-a2-ans-${i}`).value === 'true';
+            }
+            localStorage.setItem('sumo_challenge_config_fs', JSON.stringify(appConfig));
+            applyConfigurationToView();
+        }
+
+        function resetConfigurationToDefault() {
+            appConfig = {
+                passageText: DEFAULT_PASSAGE,
+                act1: JSON.parse(JSON.stringify(DEFAULT_ACT1)),
+                act2: JSON.parse(JSON.stringify(DEFAULT_ACT2)),
+                shuffleOptions: true,
+                enableSfx: true,
+                enableBgm: true,
+                volume: 0.3
+            };
+            localStorage.setItem('sumo_challenge_config_fs', JSON.stringify(appConfig));
+            populateSettingsUI();
+            applyConfigurationToView();
+        }
+
+        function applyConfigurationToView() {
+            document.getElementById('primary-reading-box').innerHTML = appConfig.passageText.replace(/\n/g, '<br>');
+            document.getElementById('act1-passage-view').innerHTML = appConfig.passageText.replace(/\n/g, '<br>');
+            document.getElementById('act2-passage-view').innerHTML = appConfig.passageText.replace(/\n/g, '<br>');
+        }
+
+        function populateSettingsUI() {
+            document.getElementById('cfg-passage-text').value = appConfig.passageText;
+            document.getElementById('cfg-shuffle').checked = appConfig.shuffleOptions;
+            document.getElementById('cfg-sfx').checked = appConfig.enableSfx;
+            document.getElementById('cfg-bgm').checked = appConfig.enableBgm;
+            document.getElementById('cfg-volume').value = appConfig.volume;
+
+            let a1Container = document.getElementById('cfg-act1-questions-container');
+            a1Container.innerHTML = '';
+            appConfig.act1.forEach((item, i) => {
+                a1Container.innerHTML += `
+                    <div style="margin-bottom:12px; border-bottom:1px dashed #777; padding-bottom:8px;">
+                        <input type="text" id="cfg-a1-q-${i}" value="${item.q}">
+                        <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:5px; margin-top:3px;">
+                            <input type="text" id="cfg-a1-a-${i}" value="${item.a}">
+                            <input type="text" id="cfg-a1-b-${i}" value="${item.b}">
+                            <input type="text" id="cfg-a1-c-${i}" value="${item.c}">
+                            <select id="cfg-a1-ans-${i}">
+                                <option value="A" ${item.ans==='A'?'selected':''}>A</option>
+                                <option value="B" ${item.ans==='B'?'selected':''}>B</option>
+                                <option value="C" ${item.ans==='C'?'selected':''}>C</option>
+                            </select>
+                        </div>
+                    </div>`;
+            });
+
+            let a2Container = document.getElementById('cfg-act2-questions-container');
+            a2Container.innerHTML = '';
+            appConfig.act2.forEach((item, i) => {
+                a2Container.innerHTML += `
+                    <div style="background:rgba(0,0,0,0.2); padding:8px; border-radius:6px;">
+                        <input type="text" id="cfg-a2-q-${i}" value="${item.q}">
+                        <select id="cfg-a2-ans-${i}">
+                            <option value="true" ${item.ans===true?'selected':''}>TRUE</option>
+                            <option value="false" ${item.ans===false?'selected':''}>FALSE</option>
+                        </select>
+                    </div>`;
+            });
+        }
+
+        function switchScreen(screenId) {
+            playSound('click');
+            document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            gameState.currentScreen = screenId;
+
+            const runtimeScore = document.getElementById('runtime-score-display');
+            if (screenId === 'screen-act1' || screenId === 'screen-act2') {
+                runtimeScore.style.display = 'block';
+                updateNavbarScore();
+            } else {
+                runtimeScore.style.display = 'none';
+            }
+        }
+
+        function updateNavbarScore() {
+            let runningScore = gameState.currentScreen === 'screen-act1' ? gameState.scoreAct1 : (gameState.scoreAct1 + gameState.scoreAct2);
+            document.getElementById('runtime-score-display').innerText = `Score: ${runningScore}`;
+        }
+
+        function openSettings() { playSound('click'); document.getElementById('settings-overlay').classList.add('active'); }
+        function closeSettings() { playSound('click'); saveSystemConfigFromUI(); document.getElementById('settings-overlay').classList.remove('active'); }
+
+        // ACTIVITY 1 LOGIC ENGINE
+        function startActivity1() {
+            gameState.scoreAct1 = 0;
+            gameState.activeQuestionIdx = 0;
+            renderAct1Question();
+            switchScreen('screen-act1');
+        }
+
+        function renderAct1Question() {
+            gameState.isAcceptingInput = true;
+            let currentQ = appConfig.act1[gameState.activeQuestionIdx];
+            
+            document.getElementById('act1-meta').innerText = `Activity 1: Question ${gameState.activeQuestionIdx + 1}/10`;
+            document.getElementById('act1-progress').style.width = `${((gameState.activeQuestionIdx) / 10) * 100}%`;
+            document.getElementById('act1-question-text').innerText = currentQ.q;
+
+            let rawOptions = [
+                { key: 'A', value: currentQ.a, isCorrect: currentQ.ans === 'A' },
+                { key: 'B', value: currentQ.b, isCorrect: currentQ.ans === 'B' },
+                { key: 'C', value: currentQ.c, isCorrect: currentQ.ans === 'C' }
+            ];
+
+            if (appConfig.shuffleOptions) { rawOptions.sort(() => Math.random() - 0.5); }
+            gameState.act1ShuffledOptions = rawOptions;
+
+            let container = document.getElementById('act1-options-container');
+            container.innerHTML = '';
+            rawOptions.forEach((opt, idx) => {
+                let badgeLabel = String.fromCharCode(65 + idx);
+                container.innerHTML += `
+                    <div class="option-card" id="a1-opt-${badgeLabel}" onclick="evaluateAct1Selection('${badgeLabel}')">
+                        <span class="option-badge">${badgeLabel}</span>
+                        <span class="option-text">${opt.value}</span>
+                    </div>`;
+            });
+        }
+
+        function evaluateAct1Selection(uiLabel) {
+            if (!gameState.isAcceptingInput) return;
+            gameState.isAcceptingInput = false;
+
+            let uiIdx = uiLabel.charCodeAt(0) - 65;
+            let chosenOption = gameState.act1ShuffledOptions[uiIdx];
+            let feedbackToast = document.getElementById('act1-feedback');
+            let cardElement = document.getElementById(`a1-opt-${uiLabel}`);
+
+            const praiseList = ["Excellent!", "Great Job!", "Fantastic!", "Well Done!"];
+            
+            if (chosenOption.isCorrect) {
+                gameState.scoreAct1++;
+                updateNavbarScore();
+                playSound('correct');
+                cardElement.classList.add('correct-flash');
+                feedbackToast.innerText = praiseList[Math.floor(Math.random() * praiseList.length)];
+                feedbackToast.className = "feedback-toast toast-correct show";
+                spawnStarEffect();
+            } else {
+                playSound('wrong');
+                cardElement.classList.add('wrong-flash');
+                feedbackToast.innerText = "Keep Trying!";
+                feedbackToast.className = "feedback-toast toast-incorrect show";
+                
+                gameState.act1ShuffledOptions.forEach((opt, idx) => {
+                    if(opt.isCorrect) {
+                        let trueLabel = String.fromCharCode(65 + idx);
+                        document.getElementById(`a1-opt-${trueLabel}`).classList.add('correct-flash');
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                feedbackToast.classList.remove('show');
+                gameState.activeQuestionIdx++;
+                if (gameState.activeQuestionIdx < 10) {
+                    renderAct1Question();
+                } else {
+                    document.getElementById('act1-progress').style.width = '100%';
+                    document.getElementById('act1-final-score-badge').innerText = `${gameState.scoreAct1}/10`;
+                    switchScreen('screen-act1-end');
+                }
+            }, 2000);
+        }
+
+        // ACTIVITY 2 LOGIC ENGINE
+        function startActivity2() {
+            gameState.scoreAct2 = 0;
+            gameState.activeQuestionIdx = 0;
+            renderAct2Question();
+            switchScreen('screen-act2');
+        }
+
+        function renderAct2Question() {
+            gameState.isAcceptingInput = true;
+            let currentQ = appConfig.act2[gameState.activeQuestionIdx];
+
+            document.getElementById('act2-meta').innerText = `Activity 2: Question ${gameState.activeQuestionIdx + 1}/6`;
+            document.getElementById('act2-progress').style.width = `${((gameState.activeQuestionIdx) / 6) * 100}%`;
+            document.getElementById('act2-question-text').innerText = currentQ.q;
+        }
+
+        function submitAct2Answer(userChoice) {
+            if (!gameState.isAcceptingInput) return;
+            gameState.isAcceptingInput = false;
+
+            let currentQ = appConfig.act2[gameState.activeQuestionIdx];
+            let feedbackToast = document.getElementById('act2-feedback');
+
+            if (userChoice === currentQ.ans) {
+                gameState.scoreAct2++;
+                updateNavbarScore();
+                playSound('correct');
+                feedbackToast.innerText = "✓ CORRECT";
+                feedbackToast.className = "feedback-toast toast-correct show";
+                spawnStarEffect();
+            } else {
+                playSound('wrong');
+                feedbackToast.innerText = `✗ Answer is ${currentQ.ans ? 'TRUE' : 'FALSE'}`;
+                feedbackToast.className = "feedback-toast toast-incorrect show";
+            }
+
+            setTimeout(() => {
+                feedbackToast.classList.remove('show');
+                gameState.activeQuestionIdx++;
+                if (gameState.activeQuestionIdx < 6) {
+                    renderAct2Question();
+                } else {
+                    document.getElementById('act2-progress').style.width = '100%';
+                    calculateAndShowFinalResults();
+                }
+            }, 2000);
+        }
+
+        function calculateAndShowFinalResults() {
+            let grandTotal = gameState.scoreAct1 + gameState.scoreAct2;
+            let percentage = Math.round((grandTotal / 16) * 100);
+
+            document.getElementById('res-a1').innerText = `${gameState.scoreAct1}/10`;
+            document.getElementById('res-a2').innerText = `${gameState.scoreAct2}/6`;
+            document.getElementById('res-total').innerText = `${grandTotal}/16`;
+            document.getElementById('res-pct').innerText = percentage;
+
+            let stars = "★★★☆☆"; let headline = "😊 Good Job!";
+            if (percentage === 100) { stars = "★★★★★"; headline = "🏆 Perfect Score Mastery!"; triggerConfettiBurst(); }
+            else if (percentage >= 90) { stars = "★★★★☆"; headline = "🌟 Excellent Match Performance!"; triggerConfettiBurst(); }
+            else if (percentage >= 50) { stars = "★★☆☆☆"; headline = "👍 Keep Practising!"; }
+            else { stars = "★☆☆☆☆"; headline = "💪 Try Again!"; }
+
+            document.getElementById('final-stars').innerText = stars;
+            document.getElementById('final-headline').innerText = headline;
+            
+            playSound('win');
+            switchScreen('screen-results');
+        }
+
+        function restartGame() { switchScreen('screen-home'); }
+
+        // RENDER EFFECTS LAYER ENGINE
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        setTimeout(resizeCanvas, 150);
+
+        class Particle {
+            constructor(x, y, isConfetti) {
+                this.x = x; this.y = y; this.isConfetti = isConfetti;
+                this.size = isConfetti ? Math.random() * 8 + 6 : Math.random() * 16 + 12;
+                this.speedX = Math.random() * 6 - 3;
+                this.speedY = isConfetti ? Math.random() * -6 - 3 : Math.random() * -3 - 1;
+                this.color = ['#d63031', '#e1b12c', '#4cd137', '#00a8ff', '#9b59b6'][Math.floor(Math.random() * 5)];
+                this.alpha = 1; this.rotation = Math.random() * 360;
+                this.rotSpeed = Math.random() * 4 - 2;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if(this.isConfetti) this.speedY += 0.12;
+                this.alpha -= 0.012; this.rotation += this.rotSpeed;
+            }
+            draw() {
+                ctx.save(); ctx.globalAlpha = this.alpha;
+                ctx.translate(this.x, this.y); ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                if (this.isConfetti) { ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size); }
+                else { ctx.font = `${this.size}px Arial`; ctx.fillText('⭐', 0, 0); }
+                ctx.restore();
+            }
+        }
+
+        function triggerConfettiBurst() {
+            for (let i = 0; i < 90; i++) {
+                particles.push(new Particle(canvas.width / 2, canvas.height - 30, true));
+                particles.push(new Particle(canvas.width / 4, canvas.height - 30, true));
+                particles.push(new Particle(3 * canvas.width / 4, canvas.height - 30, true));
+            }
+        }
+        function spawnStarEffect() {
+            for (let i = 0; i < 15; i++) {
+                particles.push(new Particle(canvas.width / 2 + (Math.random()*300 - 150), canvas.height / 2, false));
+            }
+        }
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                if (particles[i].alpha <= 0) particles.splice(i, 1);
+                else particles[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        requestAnimationFrame(animateParticles);
+
+        // KEYBOARD EVENT CAPTURING
+        window.addEventListener('keydown', (e) => {
+            let key = e.key.toUpperCase();
+            if (gameState.currentScreen === 'screen-act1') {
+                if (key === 'A') evaluateAct1Selection('A');
+                if (key === 'B') evaluateAct1Selection('B');
+                if (key === 'C') evaluateAct1Selection('C');
+            } else if (gameState.currentScreen === 'screen-act2') {
+                if (key === 'T') submitAct2Answer(true);
+                if (key === 'F') submitAct2Answer(false);
+            }
+        });
+
+        window.onload = () => {
+            loadSystemConfig();
+            window.addEventListener('click', function autoAudioUnlock() {
+                initAudio();
+                window.removeEventListener('click', autoAudioUnlock);
+            });
+        };
+    </script>
+</body>
+</html>
